@@ -1,0 +1,217 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Exam Stress Analyzer - Web UI</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- Login Panel (shown first) -->
+  <div id="loginPanel" class="login-panel">
+    <div class="login-card animate-in">
+      <h2>Exam Stress Analyzer</h2>
+      <p class="subtitle">Student Wellness Companion</p>
+      <p class="label">Enter your details to get started</p>
+      <form id="loginForm" class="login-form">
+        <div class="field">
+          <label>Full Name</label>
+          <input type="text" id="loginName" placeholder="Your name" required />
+        </div>
+        <div class="field">
+          <label>Roll Number</label>
+          <input type="text" id="loginRoll" placeholder="e.g., CSE21045" required />
+        </div>
+        <div class="field">
+          <label>Email (Optional)</label>
+          <input type="email" id="loginEmail" placeholder="your@email.com" />
+        </div>
+        <button type="submit" class="primary">Start Analysis</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Main App (shown after login) -->
+  <div id="appPanel" class="app-panel hidden">
+    <div class="app-shell">
+      <header class="hero">
+      <div>
+        <p class="eyebrow" id="studentGreeting">Welcome</p>
+        <h1>Exam Stress Analyzer</h1>
+        <p class="subtitle">Behavioral + academic factors → weighted stress score with triggers and actions.</p>
+        <div class="cta-row">
+          <button id="analyzeBtnTop" class="primary">Analyze Now</button>
+          <a class="ghost" href="../HOW_TO_RUN.md" target="_blank">Java Run Guide</a>
+          <button id="themeToggle" class="ghost" aria-label="Toggle theme">🌙 Dark</button>
+          <span id="backendStatus" class="pill outline" aria-live="polite" title="Backend connectivity">Checking…</span>
+          <button id="logoutBtn" class="ghost" aria-label="Switch student">👤 Logout</button>
+        </div>
+      </div>
+      <div class="hero-card">
+        <p class="label">Realtime Score</p>
+        <div class="score-block">
+          <span id="liveScore" class="score">0</span>
+          <span class="denom">/100</span>
+        </div>
+        <p id="liveLevel" class="pill low">LOW</p>
+        <p class="muted">Updates as you tweak inputs.</p>
+      </div>
+    </header>
+
+    <main class="grid">
+      <section class="panel animate-in">
+        <div class="panel-header">
+          <div>
+            <p class="label">Input</p>
+            <h2>Student Profile</h2>
+          </div>
+          <button id="resetBtn" class="ghost">Reset</button>
+        </div>
+        <form id="stressForm" class="form">
+          <div class="two-col">
+            <div class="field">
+              <label>Name</label>
+              <input type="text" id="name" placeholder="Student name" required disabled />
+            </div>
+            <div class="field">
+              <label>Roll Number</label>
+              <input type="text" id="roll" placeholder="e.g., CSE21045" required disabled />
+            </div>
+          </div>
+
+          <div class="field">
+            <div class="input-label">
+              <div>
+                <label>Sleep hours per day</label>
+                <p class="muted">Healthy range 7-8 hrs</p>
+              </div>
+            </div>
+            <input type="number" id="sleep" min="0" max="12" step="0.1" value="7" />
+          </div>
+
+          <div class="two-col">
+            <div class="field">
+              <div class="input-label">
+                <div>
+                  <label>Number of exams</label>
+                  <p class="muted">Total upcoming exams</p>
+                </div>
+              </div>
+              <input type="number" id="exams" min="0" max="10" step="1" value="4" />
+            </div>
+            <div class="field">
+              <div class="input-label">
+                <div>
+                  <label>Days left for exam</label>
+                  <p class="muted">Time pressure indicator</p>
+                </div>
+              </div>
+              <input type="number" id="days" min="0" max="30" step="1" value="7" />
+            </div>
+          </div>
+
+          <div class="two-col">
+            <div class="field">
+              <div class="input-label">
+                <div>
+                  <label>Syllabus completion (%)</label>
+                  <p class="muted">Self-estimated completion</p>
+                </div>
+              </div>
+              <input type="number" id="syllabus" min="0" max="100" step="1" value="50" />
+            </div>
+            <div class="field">
+              <div class="input-label">
+                <div>
+                  <label>Daily study hours</label>
+                  <p class="muted">Average focused study</p>
+                </div>
+              </div>
+              <input type="number" id="study" min="0" max="16" step="0.5" value="6" />
+            </div>
+          </div>
+
+          <div class="two-col">
+            <div class="field">
+              <div class="input-label">
+                <div>
+                  <label>Anxiety level (1-10)</label>
+                  <p class="muted">Self-reported</p>
+                </div>
+              </div>
+              <input type="number" id="anxiety" min="1" max="10" step="1" value="5" />
+            </div>
+            <div class="field">
+              <div class="input-label">
+                <div>
+                  <label>Break frequency per session</label>
+                  <p class="muted">Short resets to avoid burnout</p>
+                </div>
+              </div>
+              <input type="number" id="breaks" min="0" max="10" step="1" value="3" />
+            </div>
+          </div>
+
+          <div class="actions">
+            <button type="submit" class="primary">Generate Stress Report</button>
+            <button type="button" id="saveSample" class="ghost">Use Sample High-Stress Case</button>
+          </div>
+        </form>
+      </section>
+
+      <section class="panel animate-in" style="--a-delay: .08s;">
+        <div class="panel-header">
+          <div>
+            <p class="label">Output</p>
+            <h2>Analysis Report</h2>
+          </div>
+          <span id="timestamp" class="muted"></span>
+        </div>
+
+        <div id="notice" class="notice hidden" role="alert" aria-live="assertive"></div>
+
+        <div class="result-card">
+          <div id="loading" class="loading hidden" aria-hidden="true">
+            <div class="spinner"></div>
+            <span>Analyzing…</span>
+          </div>
+          <div class="score-area">
+            <div>
+              <p class="muted">Stress Score</p>
+              <div class="score-row">
+                <span id="score" class="score">0</span>
+                <span class="denom">/100</span>
+              </div>
+              <p id="level" class="pill low">LOW</p>
+            </div>
+            <div id="trendPill" class="pill outline">No history</div>
+          </div>
+
+          <div class="bars" id="factorBars"></div>
+
+          <div class="chips" id="triggers"></div>
+
+          <div>
+            <p class="label">Personalized Recommendations</p>
+            <ul id="suggestions" class="suggestions"></ul>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <section class="panel wide animate-in" style="--a-delay: .12s;">
+      <div class="panel-header">
+        <div>
+          <p class="label">Local Trend (Browser Storage)</p>
+          <h2>Recent Attempts</h2>
+        </div>
+        <button id="clearHistory" class="ghost">Clear Local History</button>
+      </div>
+      <div id="history" class="history"></div>
+    </section>
+  </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
